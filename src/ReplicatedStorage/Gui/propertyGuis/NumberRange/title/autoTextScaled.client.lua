@@ -1,0 +1,1 @@
+script.Parent.TextSize = script.Parent.TextSize * (workspace.CurrentCamera.ViewportSize.Y / 1080)

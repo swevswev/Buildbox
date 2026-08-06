@@ -1,0 +1,1 @@
+require(game.ReplicatedStorage.Gui.guiScripts.UiStrokeScript).new(script.Parent)
