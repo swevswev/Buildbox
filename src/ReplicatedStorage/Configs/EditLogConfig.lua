@@ -1,5 +1,8 @@
-local EditLogConfig = {}
-
-EditLogConfig.MaxLogLength = 50
+--Config
+local EditLogConfig =
+{
+	--How many entries the log keeps before the oldest is dropped
+	["MaxEntries"] = {default = 50},
+}
 
 return EditLogConfig

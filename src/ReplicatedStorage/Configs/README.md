@@ -6,21 +6,25 @@ Configs hold values that can change while the game is running. Every key is decl
 
 | File | Holds | Status |
 |------|-------|--------|
+| `EditLogConfig.lua` | `MaxEntries` | In use |
 | `ConfigStore.lua` | `get`, `set`, `observe`, and the change signal | Not implemented |
-| `Declarations.lua` | Every key, its default, and the setting it maps to | Not implemented |
 
-First keys planned: `Selection.Color`, `Selection.HoverColor`, `Selection.LockedColor`, `Grid.SnapSize`.
+Keys are declared per domain in `<Name>Config.lua`, not in one central file. Planned next: `SelectionConfig` for selection and hover colours, `GridConfig` for snap size.
 
 ## Declaring a key
 
 ```lua
-return {
-	Selection = {
-		Color = {default = Color3.fromRGB(0, 170, 255), setting = "Selection Color"},
-		HoverColor = {default = Color3.fromRGB(255, 200, 50)},
-	},
+--Config
+local SelectionConfig =
+{
+	["Color"] = {default = Color3.fromRGB(0, 170, 255), setting = "Selection Color"},
+	["HoverColor"] = {default = Color3.fromRGB(255, 200, 50)},
 }
+
+return SelectionConfig
 ```
+
+The file is the group, so the keys above are addressed as `Selection.Color` and `Selection.HoverColor`.
 
 A key with `setting` is player owned and persists. A key without one is session only and never reaches the datastore.
 
@@ -36,6 +40,8 @@ end)
 ```
 
 Do not read a config value into a local at load. That copy goes stale the moment the value changes, which is the problem this folder exists to solve.
+
+Until `ConfigStore` exists there is nothing to observe, so a consumer reads the declared default directly, as `EditLogController` does with `EditLogConfig.MaxEntries.default`. Every one of those reads becomes an `observe` call when the store lands.
 
 ## Conventions
 
@@ -61,7 +67,7 @@ On load, every value maps onto the config key that declared it and is pushed thr
 
 ## Adding a config key
 
-1. Declare it in `Declarations.lua` with a default
+1. Declare it in the config for its domain with a default, creating `<Name>Config.lua` if the domain has none
 2. Add `setting` if a player can change it
 3. Observe it where it is used rather than reading it once
 4. Add it to the index in this file

@@ -7,11 +7,14 @@ Registries hold declarations that are fixed for the session. A registry is a loo
 | Name | File | Holds | Status |
 |------|------|-------|--------|
 | ActionRegistry | `ActionRegistry.lua` | Which actions exist and where they live | In use |
-| ControllerRegistry | `ControllerRegistry.lua` | Which controllers exist and where they live | Not implemented |
+| ControllerRegistry | `ControllerRegistry.lua` | Which controllers exist and where they live | In use |
+| EditLogTypeRegistry | `EditLogTypeRegistry.lua` | The effect and entry types, and which effect kinds can be inverted | In use |
 
 ## Conventions
 
 - A registry is data, not behavior. No dispatch, no state, no signals, no setters.
+- A registry may also export the types for what it registers, as `EditLogTypeRegistry` does, so a kind and its type stay in one file.
+- A registry of modules holds the ModuleScript, not `require(...)`. Whoever consumes it requires on use and caches, which keeps the registered module free to depend on its consumer.
 - Entries are declared by hand. Nothing is auto discovered, so anything not registered does not exist.
 - Registry files are named `<Name>Registry.lua` in PascalCase.
 - Read it directly: `require(ReplicatedStorage.Registries.ActionRegistry)`

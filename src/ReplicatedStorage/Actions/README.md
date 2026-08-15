@@ -15,19 +15,23 @@ local myAction = {}
 
 myAction.undoable = true
 
---Applies the change and returns a receipt describing before and after
-function myAction.execute(payload) end
-
---Reverses a receipt produced by execute
-function myAction.undo(receipt) end
-
---Reapplies a receipt that was undone
-function myAction.redo(receipt) end
+--Applies the change and returns the effects it produced
+function myAction.execute(ctx, params) end
 
 return myAction
 ```
 
-`execute` returns a receipt instead of relying on recomputation, so undo restores the exact prior state even when other changes happened in between. A batched operation, such as box selecting a hundred props, produces one receipt and therefore one undo step.
+An action does not implement its own undo. It reports **effects**, and each effect kind knows how to invert itself. The kinds and their types live in `Registries/EditLogTypeRegistry.lua`.
+
+```lua
+return {
+	{kind = "existence", target = propId, before = "present", after = "absent"},
+}
+```
+
+Effects record the exact before and after rather than relying on recomputation, so undo restores the prior state even when other changes happened in between. Returning several effects makes them one entry and therefore one undo step, which is how box selecting a hundred props stays a single press of undo.
+
+Return nothing when the action changed nothing. `ActionController` wraps whatever comes back into a log entry, so actions never build entries, ids, or timestamps themselves.
 
 ## Registration
 
@@ -35,11 +39,13 @@ Actions are registered by hand in `src/ReplicatedStorage/Registries/ActionRegist
 
 ```lua
 local ActionRegistry = {
-	["Selection"] = require(ReplicatedStorage.Actions.SelectionAction),
+	["Selection"] = ReplicatedStorage.Actions.SelectionAction,
 }
 ```
 
 Only registered actions are available to use. The registry is a lookup table and holds no logic.
+
+The registry holds the ModuleScript, not the required table. `ActionController` requires it on dispatch and caches the result. Requiring here would load every action the moment the registry loads, so any action that reached back to the controller would form a require cycle.
 
 ## Dispatch
 
